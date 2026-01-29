@@ -1,7 +1,7 @@
 #include "benchmark/adapters/sql_databases.h"
 
-#include "cppconn/statement.h"
-#include "mysql_driver.h"
+#include "jdbc/cppconn/statement.h"
+#include "jdbc/mysql_driver.h"
 
 SQLiteDB::SQLiteDB(const std::string &path) : db_path(path), ui(path) {
   ui << "PRAGMA journal_mode = WAL";

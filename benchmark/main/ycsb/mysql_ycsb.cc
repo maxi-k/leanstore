@@ -3,8 +3,8 @@
 #include "benchmark/ycsb/config.h"
 #include "benchmark/ycsb/workload.h"
 
-#include "cppconn/prepared_statement.h"
-#include "cppconn/statement.h"
+#include "jdbc/cppconn/prepared_statement.h"
+#include "jdbc/cppconn/statement.h"
 #include "fmt/core.h"
 #include "share_headers/perf_event.h"
 #include "tbb/global_control.h"

@@ -1,6 +1,6 @@
 #include "benchmark/adapters/adapter.h"
 
-#include "cppconn/driver.h"
+#include "jdbc/cppconn/driver.h"
 #include "pqxx/pqxx"
 #include "share_headers/config.h"
 #include "sqlite_cpp/sqlite_modern_cpp.h"
