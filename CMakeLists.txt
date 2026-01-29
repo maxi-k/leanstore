@@ -27,7 +27,15 @@ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fPIC")
 set(CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS} -fPIC -Wno-stringop-overflow -fasynchronous-unwind-tables")
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -DDEBUG -O0 -g")
 set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3")
+# Static link GCC and C++ standard libraries
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static-libgcc -static-libstdc++")
+# Use --as-needed to avoid linking unnecessary shared libraries
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,--as-needed")
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # For clang-tidy.
+
+# Enable static linking where possible
+set(CMAKE_FIND_LIBRARY_SUFFIXES .a .so)
+set(BUILD_SHARED_LIBS OFF)
 
 if(NOT CMAKE_BUILD_TYPE)
   message(STATUS "Setting build type to `Debug` as none was specified.")
@@ -52,7 +60,33 @@ find_package(GTest REQUIRED)
 find_package(gflags REQUIRED)
 find_package(benchmark REQUIRED)
 
-set(DB_CLIENT_LIBS wiredtiger sqlite3 pqxx mysqlcppconn rocksdb)
+# Explicitly search for static versions of database client libraries
+# Fallback to dynamic version if static not found
+find_library(WIREDTIGER_LIB NAMES libwiredtiger.a wiredtiger)
+find_library(SQLITE3_LIB NAMES libsqlite3.a sqlite3)
+find_library(MYSQLCPPCONN_LIB NAMES libmysqlcppconn.a mysqlcppconn)
+find_library(ROCKSDB_LIB NAMES librocksdb.a rocksdb)
+
+if(NOT WIREDTIGER_LIB)
+    set(WIREDTIGER_LIB wiredtiger)
+endif()
+if(NOT SQLITE3_LIB)
+    set(SQLITE3_LIB sqlite3)
+endif()
+if(NOT MYSQLCPPCONN_LIB)
+    set(MYSQLCPPCONN_LIB mysqlcppconn)
+endif()
+if(NOT ROCKSDB_LIB)
+    set(ROCKSDB_LIB rocksdb)
+endif()
+
+
+set(DB_CLIENT_LIBS 
+    ${WIREDTIGER_LIB}
+    ${SQLITE3_LIB}
+    pqxx
+    ${MYSQLCPPCONN_LIB}
+    ${ROCKSDB_LIB})
 set(COMPRESS_LIBS zstd lz4 fsst)
 set(CORE_LIBS
     Threads::Threads
